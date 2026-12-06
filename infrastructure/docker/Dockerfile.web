@@ -1,0 +1,16 @@
+FROM node:22-alpine AS builder
+WORKDIR /workspace
+COPY package.json tsconfig.base.json ./
+COPY packages ./packages
+COPY apps/web ./apps/web
+RUN npm install
+RUN npm run build:packages && npm run build --workspace=@opssentinel/web
+
+FROM node:22-alpine AS runner
+WORKDIR /workspace/apps/web
+ENV NODE_ENV=production
+COPY --from=builder /workspace/node_modules /workspace/node_modules
+COPY --from=builder /workspace/packages /workspace/packages
+COPY --from=builder /workspace/apps/web /workspace/apps/web
+EXPOSE 3000
+CMD ["npm", "run", "start"]

@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+scrape_configs:
+  - job_name: 'opssentinel-api'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['api:4000']
+
+  - job_name: 'otel-collector'
+    static_configs:
+      - targets: ['otel-collector:8889']
+
+  - job_name: 'demo-microservices'
+    static_configs:
+      - targets: ['demo-cluster:4101', 'demo-cluster:4102', 'demo-cluster:4103']

@@ -1,0 +1,9 @@
+{
+  "name": "@opssentinel/demo-payment",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@opssentinel/config": "1.0.0",
+    "@opssentinel/shared-types": "1.0.0"
+  }
+}
