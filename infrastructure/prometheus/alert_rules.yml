@@ -1,0 +1,28 @@
+groups:
+  - name: opssentinel_service_reliability
+    rules:
+      - alert: HighHttpErrorRate
+        expr: opssentinel_http_error_rate_percent > 5
+        for: 1m
+        labels:
+          severity: SEV1_CRITICAL
+        annotations:
+          summary: "High HTTP 5xx error rate detected on {{ $labels.service }}"
+          description: "Observed HTTP error rate {{ $value }}% exceeds 5% SLO threshold."
+
+      - alert: ElevatedP95Latency
+        expr: opssentinel_http_latency_p95_ms > 500
+        for: 2m
+        labels:
+          severity: SEV2_HIGH
+        annotations:
+          summary: "P95 API latency degraded on {{ $labels.service }}"
+          description: "P95 response latency reached {{ $value }}ms."
+
+      - alert: ContainerMemoryPressure
+        expr: opssentinel_container_memory_percent > 88
+        for: 1m
+        labels:
+          severity: SEV2_HIGH
+        annotations:
+          summary: "Memory pressure detected on {{ $labels.service }}"

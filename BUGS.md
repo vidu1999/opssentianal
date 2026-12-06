@@ -1,0 +1,9 @@
+# OpsSentinel — Defect & Issue Tracker (BUGS.md)
+
+All discovered defects during implementation and testing are logged here with root cause and verification status.
+
+| ID | Phase | Severity | Component | Description | Root Cause | Resolution | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `BUG-001` | Phase 9 (API Tests) | High | `AuditService` | `verifyIntegrity` reported `prev_hash mismatch` when multiple audit events fired in the same millisecond (e.g., remediation approval + incident resolution). | `record()` ordered by `created_at DESC, id DESC` (UUID lexical order on ties) while `verifyIntegrity()` ordered by insertion `rowid ASC`. | Added explicit monotonic per-tenant `sequence_num` to `audit_logs` and ordered both chain link creation and verification strictly by `sequence_num`. | `RESOLVED & VERIFIED` |
+| `BUG-002` | Phase 9 (E2E Security) | High | `AuthAndTenantGuard` | Cross-tenant header spoofing test failed (`200 !== 403`): an Org-B token carrying `X-Organisation-Id: <Org-A>` was accepted. | Guard read only `req.headers['x-org-id']`; `X-Organisation-Id` (documented/tested spelling) was ignored, so the request silently fell back to the caller's own org and returned 200. | Guard now resolves the requested org from `x-org-id` **or** `X-Organisation-Id` (ADR-006) with identical membership re-verification; E2E asserts 403 for both spellings. | `RESOLVED & VERIFIED` (E2E step 5 passes) |
+| `BUG-003` | Phase 9 (E2E/Benchmark) | Low | `tests/load-benchmark.ts` | Load benchmark ingest returned `400` instead of `202`. | Payload used `metricType: "GAUGE"` (uppercase) — `MetricPointInputSchema` enum is lowercase `gauge\|counter\|histogram`; Zod rejected the batch. | Corrected benchmark payload to `metricType: 'gauge'`; 500/500 points accepted (P95 batch 80 ms). | `RESOLVED & VERIFIED` |

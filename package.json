@@ -1,0 +1,35 @@
+{
+  "name": "opssentinel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpsSentinel — Enterprise AI-Powered Observability, Incident Management & Automated Reliability Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/web",
+    "services/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build --workspace=@opssentinel/shared-types && npm run build --workspace=@opssentinel/api-contracts && npm run build --workspace=@opssentinel/config",
+    "build:api": "npm run build --workspace=@opssentinel/api",
+    "build:web": "npm run build --workspace=@opssentinel/web",
+    "build": "npm run build:packages && npm run build:api && npm run build:web",
+    "dev:api": "npm run dev --workspace=@opssentinel/api",
+    "dev:web": "npm run dev --workspace=@opssentinel/web",
+    "dev:demo": "tsx scripts/run-demo-cluster.ts",
+    "test:api": "npm run test --workspace=@opssentinel/api",
+    "test:ai": "apps/ai-engine/.venv/bin/pytest apps/ai-engine/tests -v",
+    "test:e2e": "tsx tests/e2e-workflow.test.ts",
+    "test:load": "tsx tests/load-benchmark.ts",
+    "test": "npm run test:api && npm run test:ai",
+    "typecheck": "npm run build:packages && npm run typecheck --workspace=@opssentinel/api && npm run typecheck --workspace=@opssentinel/web"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
